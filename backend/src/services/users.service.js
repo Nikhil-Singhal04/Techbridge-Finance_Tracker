@@ -1,6 +1,8 @@
 const { query } = require('../db/pool');
 const AppError = require('../utils/AppError');
 const cacheService = require('./cache');
+const authService = require('./auth.service');
+const { buildResetUrl } = require('../utils/email');
 
 /**
  * List paginated users with optional search
@@ -113,9 +115,25 @@ const deleteUser = async (targetUserId, currentAdminUser) => {
   return true;
 };
 
+/**
+ * Generate a 15-minute password reset link for a user (admin-assisted recovery)
+ */
+const generatePasswordResetLink = async (targetUserId, origin) => {
+  const user = await getUserById(targetUserId);
+  const rawToken = await authService.createPasswordResetToken(user.id);
+  const resetUrl = buildResetUrl(rawToken, origin);
+
+  return {
+    user,
+    resetUrl,
+    expiresInMinutes: 15,
+  };
+};
+
 module.exports = {
   getUsers,
   getUserById,
   updateUserRole,
   deleteUser,
+  generatePasswordResetLink,
 };

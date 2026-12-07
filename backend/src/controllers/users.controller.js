@@ -57,9 +57,27 @@ const deleteUser = async (req, res, next) => {
   }
 };
 
+const generateResetLink = async (req, res, next) => {
+  try {
+    const origin = req.get('origin') || '';
+    const result = await usersService.generatePasswordResetLink(
+      parseInt(req.params.id, 10),
+      origin
+    );
+    res.status(200).json({
+      success: true,
+      data: result,
+      message: 'Password reset link generated successfully',
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   listUsers,
   getUser,
   updateUserRole,
   deleteUser,
+  generateResetLink,
 };

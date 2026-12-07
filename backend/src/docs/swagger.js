@@ -194,6 +194,85 @@ Features:
         },
       },
     },
+    '/auth/forgot-password': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Request a password reset link',
+        description: 'Generates a 15-minute reset token and sends an email when SMTP is configured.',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email'],
+                properties: {
+                  email: { type: 'string', example: 'user@demo.com' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Password reset request processed' },
+          400: { description: 'Validation error' },
+          429: { description: 'Rate limit exceeded' },
+        },
+      },
+    },
+    '/auth/reset-password': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Reset password with a reset token',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['token', 'newPassword'],
+                properties: {
+                  token: { type: 'string' },
+                  newPassword: { type: 'string', example: 'NewPass123' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Password reset successful' },
+          400: { description: 'Invalid/expired token or validation error' },
+          429: { description: 'Rate limit exceeded' },
+        },
+      },
+    },
+    '/auth/change-password': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Change password for authenticated user',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['currentPassword', 'newPassword'],
+                properties: {
+                  currentPassword: { type: 'string', example: 'Demo@1234' },
+                  newPassword: { type: 'string', example: 'NewPass123' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Password updated successfully' },
+          400: { description: 'Validation error' },
+          401: { description: 'Incorrect current password or unauthorized' },
+        },
+      },
+    },
     '/categories': {
       get: {
         tags: ['Categories'],
@@ -458,6 +537,19 @@ Features:
         responses: {
           200: { description: 'Role updated' },
           400: { description: 'Cannot demote own account' },
+          403: { description: 'Forbidden' },
+          404: { description: 'User not found' },
+        },
+      },
+    },
+    '/users/{id}/reset-link': {
+      post: {
+        tags: ['Admin Users'],
+        summary: 'Generate a 15-minute password reset link for a user (Admin only)',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          200: { description: 'Reset link generated' },
           403: { description: 'Forbidden' },
           404: { description: 'User not found' },
         },

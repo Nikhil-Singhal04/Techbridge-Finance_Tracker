@@ -551,6 +551,24 @@ a:hover {
   border-color: #fca5a5;
 }
 
+.alert-success {
+  background-color: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+[data-theme='light'] .alert-success {
+  color: #047857;
+  background-color: #d1fae5;
+  border-color: #6ee7b7;
+}
+
+.password-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 /* ==========================================================================
    Spinners & Utility
    ========================================================================== */

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import ChangePasswordModal from './ChangePasswordModal';
 import {
   Wallet,
   LayoutDashboard,
@@ -13,11 +14,13 @@ import {
   ShieldAlert,
   ShieldCheck,
   Eye,
+  KeyRound,
 } from 'lucide-react';
 
 const Navbar = () => {
   const { user, logout, isAdmin } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const [showChangePassword, setShowChangePassword] = useState(false);
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -105,6 +108,18 @@ const Navbar = () => {
             </div>
           )}
 
+          {/* Change Password Button */}
+          {user && (
+            <button
+              onClick={() => setShowChangePassword(true)}
+              className="btn-icon"
+              title="Change Password"
+              aria-label="Change Password"
+            >
+              <KeyRound size={17} />
+            </button>
+          )}
+
           {/* Theme Toggle Button */}
           <button
             onClick={toggleTheme}
@@ -128,6 +143,11 @@ const Navbar = () => {
           )}
         </div>
       </div>
+
+      <ChangePasswordModal
+        isOpen={showChangePassword}
+        onClose={() => setShowChangePassword(false)}
+      />
     </nav>
   );
 };

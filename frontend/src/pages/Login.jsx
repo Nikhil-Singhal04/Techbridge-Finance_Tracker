@@ -119,7 +119,12 @@ const Login = () => {
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <div className="password-label-row">
+              <label htmlFor="password">Password</label>
+              <Link to="/forgot-password" className="auth-link" style={{ fontSize: '0.82rem' }}>
+                Forgot password?
+              </Link>
+            </div>
             <input
               id="password"
               type="password"

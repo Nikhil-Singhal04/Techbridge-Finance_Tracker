@@ -14,6 +14,17 @@ const validate = (req, res, next) => {
 };
 
 /**
+ * Shared strong password validator rule builder
+ */
+const passwordRules = (fieldName = 'password', label = 'Password') => [
+  body(fieldName)
+    .isLength({ min: 8 })
+    .withMessage(`${label} must be at least 8 characters long`)
+    .matches(/^(?=.*[A-Za-z])(?=.*\d)/)
+    .withMessage(`${label} must contain at least one letter and one number`),
+];
+
+/**
  * Validation rules for user registration
  * - name: 2-50 chars
  * - email: valid email format
@@ -29,11 +40,7 @@ const registerValidation = [
     .isEmail()
     .withMessage('Please provide a valid email address')
     .normalizeEmail(),
-  body('password')
-    .isLength({ min: 8 })
-    .withMessage('Password must be at least 8 characters long')
-    .matches(/^(?=.*[A-Za-z])(?=.*\d)/)
-    .withMessage('Password must contain at least one letter and one number'),
+  ...passwordRules('password', 'Password'),
   validate,
 ];
 
@@ -52,8 +59,46 @@ const loginValidation = [
   validate,
 ];
 
+/**
+ * Validation rules for forgot-password request
+ */
+const forgotPasswordValidation = [
+  body('email')
+    .trim()
+    .isEmail()
+    .withMessage('Please provide a valid email address')
+    .normalizeEmail(),
+  validate,
+];
+
+/**
+ * Validation rules for resetting password via token
+ */
+const resetPasswordValidation = [
+  body('token')
+    .trim()
+    .notEmpty()
+    .withMessage('Reset token is required'),
+  ...passwordRules('newPassword', 'New password'),
+  validate,
+];
+
+/**
+ * Validation rules for authenticated password change
+ */
+const changePasswordValidation = [
+  body('currentPassword')
+    .notEmpty()
+    .withMessage('Current password is required'),
+  ...passwordRules('newPassword', 'New password'),
+  validate,
+];
+
 module.exports = {
   validate,
   registerValidation,
   loginValidation,
+  forgotPasswordValidation,
+  resetPasswordValidation,
+  changePasswordValidation,
 };

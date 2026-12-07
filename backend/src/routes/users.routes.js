@@ -21,4 +21,7 @@ router.patch('/:id/role', usersController.updateUserRole);
 // DELETE /api/users/:id - Delete user
 router.delete('/:id', usersController.deleteUser);
 
+// POST /api/users/:id/reset-link - Generate one-time password reset link
+router.post('/:id/reset-link', usersController.generateResetLink);
+
 module.exports = router;
